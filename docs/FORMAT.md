@@ -86,7 +86,7 @@ a frame (§4) may straddle a volume boundary.
 | 8      | 4    | vol_index        | 0-based index of this volume           |
 | 12     | 4    | vol_count        | total number of data volumes           |
 | 16     | 8    | payload_len      | payload byte length of this volume     |
-| 24     | 8    | payload_xxh3     | xxh3-64 of the payload                 |
+| 24     | 8    | payload_xxh3     | xxh3-64 of the payload; 0 means "no self-check" (raw stream volumes) |
 | 32     | 16   | archive_uuid     | identifies the archive set             |
 | 48     | 16   | reserved         | zero                                   |
 
@@ -254,8 +254,11 @@ scans backward for `DSHZFOT1`.
 
 Method 1 is zstd (RFC 8878, BSD-licensed reference implementation). Each DATA
 frame payload is one independent zstd frame. Default level 12; range 1..22.
-Per-entry (non-solid) compression keeps random access and recovery granularity;
-solid grouping is reserved for a future version.
+Levels ≥ 19 enable long-distance matching with a 128 MB window (matching the
+zstd CLI's high-level behavior), so a large block (`--block 64M`) can
+deduplicate across the full extent of one file. Per-entry (non-solid)
+compression keeps random access and recovery granularity; solid grouping is
+reserved for a future version.
 
 ## 5. Encryption
 

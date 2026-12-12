@@ -94,11 +94,12 @@ bench() {
 # ---- runs (same corpus, fresh archive each time) ----
 bench dshz      ""                        "$WORK/dshz.dshz"
 bench dshz      "--level 19"              "$WORK/dshz19.dshz"
+bench dshz      "--level 19 --block 64M"  "$WORK/dshz19b64.dshz"
 bench zstd-tar  "-12"                     "$WORK/a.tar.zst"
 bench zstd-tar  "-19"                     "$WORK/b.tar.zst"
 bench zip       ""                        "$WORK/c.zip"
-bench sevenzip  "-mx=5"                   "$WORK/c.7z"
-bench sevenzip  "-mx=9"                   "$WORK/d.7z"
+bench sevenzip  "-mx=5"                   "$WORK/d.7z"
+bench sevenzip  "-mx=9"                   "$WORK/e.7z"
 
 echo "---- results ----"
 column -t -s $'\t' "$RESULT"

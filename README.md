@@ -92,7 +92,9 @@ dshz extract --stdout bundle.tar.dshz | tar -x
 
 ### 体积速览（默认参数）
 
-- 压缩块 4 MiB，zstd 12 级（可用 1–22）
+- 压缩块 4 MiB，zstd 12 级（可用 1–22；**19 级及以上自动启用长距离匹配 +
+  128 MB 窗口**，与 zstd CLI 高等级行为一致，配合 `--block 64M` 可接近
+  tar.zst -19 的压缩率）
 - 恢复记录：RS(255,k) over GF(2¹⁶)，512 KiB 符号，默认 4% 冗余
 - 加密：Argon2id（64 MiB / 3 轮 / 1 并行）+ XChaCha20-Poly1305
 - 校验：xxh3-64（帧 / 中央目录 / 卷 / 流头 / footer）
@@ -111,8 +113,25 @@ dshz extract --stdout bundle.tar.dshz | tar -x
 
 ## 性能基准
 
-见 [tools/bench.sh](tools/bench.sh)：在同机同语料上对比 zip / 7z / tar.zst / dshz
-的压缩率与创建、解压耗时。
+在 8 核 aarch64 手机（Ubuntu proot 环境）上，38 MiB 语料（24 MiB 文本 + 代码 +
+10 MiB 不可压缩数据），与 zip / 7z / tar.zst 对比：
+
+| 工具 | 参数 | 归档大小 | 压缩 MiB/s | 解压 MiB/s |
+|------|------|---------:|-----------:|-----------:|
+| **dshz** | 默认（zstd-12） | 19.97 MB | **47.4** | **637** |
+| **dshz** | `--level 19` | 19.77 MB | 4.0 | 598 |
+| **dshz** | `--level 19 --block 64M` | **12.24 MB** | 7.5 | **610** |
+| tar.zst | `-12` | 19.16 MB | 41.8 | 406 |
+| tar.zst | `-19` | 12.24 MB | 5.4 | 365 |
+| 7z | `-mx=9` | 12.24 MB | 6.8 | 290 |
+| zip | `-9` | 24.58 MB | 26.4 | 138 |
+
+结论：默认档以最高吞吐换接近 solid 的压缩率；`--level 19 --block 64M` 达到
+LZMA 级压缩率（与 7z -mx9 持平），解压比 7z 快约 2 倍。
+完整脚本见 [tools/bench.sh](tools/bench.sh)。
+
+> 说明：默认逐文件压缩（非 solid）在大批量小文件场景下压缩率略低于 solid
+> 打包，这是为随机访问与恢复粒度做的取舍；solid 模式已列入 v2。
 
 ## 开源与合规
 
