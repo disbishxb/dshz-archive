@@ -75,15 +75,14 @@ pub type DshzListCb = Option<
     ),
 >;
 
-fn cstr<'a>(p: *const c_char, what: &str) -> Result<&'a str> {
+fn cstr(p: *const c_char, what: &str) -> Result<String> {
     if p.is_null() {
         return Err(crate::error::DshzError::Invalid(format!("null argument: {what}")));
     }
     let s = unsafe { CStr::from_ptr(p) };
     Ok(s.to_str()
         .map_err(|_| crate::error::DshzError::Invalid(format!("{what} not UTF-8")))?
-        .to_owned()
-        .leak()) // leak is safe enough for FFI helpers and keeps the lifetime simple
+        .to_string())
 }
 
 /// Copy the last error message into `buf` (NUL-terminated, at most `cap`
@@ -156,7 +155,7 @@ pub unsafe extern "C" fn dshz_create(
     user: *mut c_void,
 ) -> c_int {
     let archive = match cstr(archive, "archive") {
-        Ok(s) => s.to_string(),
+        Ok(s) => s,
         Err(e) => return fail(&e),
     };
     let mut inputs: Vec<PathBuf> = Vec::with_capacity(n_paths);
@@ -213,7 +212,7 @@ fn open_archive<'a>(
     password: *const c_char,
 ) -> std::result::Result<(Archive, Option<String>), c_int> {
     let arch = match cstr(archive, "archive") {
-        Ok(s) => s.to_string(),
+        Ok(s) => s,
         Err(e) => return Err(fail(&e)),
     };
     let pw = if password.is_null() {
@@ -347,7 +346,7 @@ pub unsafe extern "C" fn dshz_repair(
     user: *mut c_void,
 ) -> c_int {
     let arch = match cstr(archive, "archive") {
-        Ok(s) => s.to_string(),
+        Ok(s) => s,
         Err(e) => return fail(&e),
     };
     let mut rep = |m: &str| report_cb(cb, user, m);

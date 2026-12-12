@@ -10,6 +10,9 @@ categories = ["compression", "command-line-utilities"]
 repository = "https://github.com/dsh-dev/dshz"
 readme = "README.md"
 
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
 [dependencies]
 zstd = "0.13"
 xxhash-rust = { version = "0.8", features = ["xxh3"] }

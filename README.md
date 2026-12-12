@@ -152,6 +152,14 @@ cd java && gradle build     # 13 个单元测试（含 RFC/官方向量与 Rust 
 > dshz CLI 或 Rust 库完成修复；Java 端 list/extract/test 会完整校验所有
 > 校验和并拒绝损坏数据。
 
+## C FFI（.so / .dll / .a）
+
+`cargo build --release` 同时产出 `libdshz.so` / `libdshz.a`（Windows 交叉编译
+得 `dshz.dll`），头文件 [include/dshz.h](include/dshz.h)，导出
+`dshz_create` / `dshz_extract` / `dshz_list` / `dshz_test` / `dshz_repair` /
+`dshz_version` / `dshz_last_error`，供 C / C++ / C# 等语言原生嵌入，错误经
+`dshz_last_error` 读取、panic 不跨 FFI 边界。
+
 ## 平台与二进制
 
 | 平台 | 目标 | 产物 |

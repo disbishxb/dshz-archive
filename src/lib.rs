@@ -33,6 +33,7 @@ pub mod consts;
 pub mod crypto;
 pub mod ecc;
 pub mod error;
+pub mod ffi;
 pub mod frame;
 pub mod header;
 pub mod reader;
