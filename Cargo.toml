@@ -1,0 +1,33 @@
+[package]
+name = "dshz"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "DSHZ — Deepseek Strata Hang Zip: a portable, multi-volume, encryptable, recoverable archive format"
+license = "MIT"
+keywords = ["archive", "compression", "zip", "tar", "encryption", "recovery"]
+categories = ["compression", "command-line-utilities"]
+repository = "https://github.com/dsh-dev/dshz"
+readme = "README.md"
+
+[dependencies]
+zstd = "0.13"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+zeroize = { version = "1", features = ["derive"] }
+reed-solomon-erasure = "6"
+thiserror = "2"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rpassword = "7"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = false
+
+[profile.bench]
+opt-level = 3

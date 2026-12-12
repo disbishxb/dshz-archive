@@ -1,0 +1,8 @@
+/target
+/release
+*.dshz
+*.dshz.*
+*.rev*
+*.d001
+*.d002
+*.d003
