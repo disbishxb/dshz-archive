@@ -103,6 +103,55 @@ dshz extract --stdout bundle.tar.dshz | tar -x
 
 完整二进制格式见 [docs/FORMAT.md](docs/FORMAT.md)（英文）。
 
+## 纯 Java 库（无原生代码、无 .so、无外部二进制）
+
+仓库内含 `java/` 模块：DSHZ 的**纯 JVM 实现**（open / list / extract / test /
+create，支持分卷与加密），无 NDK、无 `.so`、无外部可执行文件——专门为在
+Android / 桌面 App 中以 **git 子模块**方式源码集成而做：
+
+- zstd：aircompressor（纯 Java）
+- Argon2id：Bouncy Castle（纯 Java）
+- XChaCha20-Poly1305 与 xxh3-64：按 RFC 8439 / draft-irtf-cfrg-xchacha /
+  xxHash 公开规范自研实现，与 Rust 实现**逐字节互操作**
+  （`tools/test-interop-java.sh` 双向验证：Rust 写 Java 读、Java 写 Rust 读，
+  含加密与分卷）
+- Java 11 字节码，依赖均为纯 Java，Android 可直接使用
+
+### 作为 git 子模块集成（Android 应用示例）
+
+```bash
+git submodule add https://github.com/disbishxb/dshz-archive dshz
+```
+
+```groovy
+// settings.gradle(.kts)
+include(":dshz-java")
+project(":dshz-java").projectDir = file("dshz/java")
+
+// app/build.gradle
+implementation(project(":dshz-java"))
+```
+
+```java
+// 浏览 / 解压一个 dshz 归档
+try (Archive a = Dshz.open(new File("/sdcard/x.dshz"), null)) {
+    for (Entry e : a.entries()) {
+        System.out.println(e.path + " " + e.rawSize);
+    }
+    a.extractAll(new File("/sdcard/out"), ProgressListener.NONE);
+}
+```
+
+### 单独构建与测试
+
+```bash
+cd java && gradle build     # 13 个单元测试（含 RFC/官方向量与 Rust 对拍向量）
+```
+
+> 限制：Java 库暂不实现 repair（恢复记录/恢复卷的修复），损坏归档请调用
+> dshz CLI 或 Rust 库完成修复；Java 端 list/extract/test 会完整校验所有
+> 校验和并拒绝损坏数据。
+
 ## 平台与二进制
 
 | 平台 | 目标 | 产物 |

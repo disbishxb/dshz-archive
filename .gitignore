@@ -6,3 +6,5 @@
 *.d001
 *.d002
 *.d003
+java/build/
+java/.gradle/

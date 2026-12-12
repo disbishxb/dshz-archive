@@ -31,3 +31,7 @@ strip = false
 
 [profile.bench]
 opt-level = 3
+
+[dev-dependencies]
+chacha20 = "0.9"
+generic-array = "0.14"
